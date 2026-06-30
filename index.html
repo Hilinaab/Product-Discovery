@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curio — Home Goods Discovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="shell topbarInner">
+      <div class="brand">Curio</div>
+      <p class="brandSub">4,000+ home goods, ranked as you type</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Curated home catalog</p>
+      <h1>Find the piece that fits the room.</h1>
+      <p class="subcopy">Search by material, style, or room results are ranked on title, category, tags, brand, and
+        description.</p>
+    </section>
+
+    <section class="searchDock" aria-label="Product search">
+      <div class="searchBox">
+        <svg class="searchIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search oak lamp, storage, rattan, linen, outdoor…"
+          autocomplete="off" autofocus />
+        <button id="clearSearch" class="ghostBtn" type="button">Clear</button>
+      </div>
+      <div id="suggestions" class="suggestions" aria-label="Suggested searches"></div>
+    </section>
+
+    <section class="controls" aria-label="Filters and sorting">
+      <div class="field">
+        <label for="categoryFilter">Category</label>
+        <select id="categoryFilter">
+          <option value="all">All categories</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stockFilter">Availability</label>
+        <select id="stockFilter">
+          <option value="all">All items</option>
+          <option value="in">In stock only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sortSelect">Sort</label>
+        <select id="sortSelect">
+          <option value="relevance">Most relevant</option>
+          <option value="rating">Highest rated</option>
+          <option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="metaRow">
+      <div class="metaLeft">
+        <strong id="resultCount">Loading products…</strong>
+        <p id="searchReason" class="reason"></p>
+      </div>
+      <div class="viewToggle" role="group" aria-label="Result view">
+        <button type="button" id="viewGridBtn" class="viewBtn active" data-view="grid">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Grid
+        </button>
+        <button type="button" id="viewTableBtn" class="viewBtn" data-view="table">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="1.5" stroke="currentColor" stroke-width="2" />
+            <path d="M3 9.5H21M3 14.5H21M9 4V20" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Table
+        </button>
+      </div>
+    </section>
+
+    <div id="activeFilters" class="chips hidden"></div>
+
+    <section id="results" class="grid" aria-live="polite"></section>
+
+    <div id="tableWrap" class="tableWrap hidden">
+      <table class="dataTable">
+        <thead>
+          <tr>
+            <th class="thImg"></th>
+            <th class="sortable" data-sort-asc="title-asc" data-sort-desc="title-desc">Product</th>
+            <th>Category</th>
+            <th>Brand</th>
+            <th class="sortable" data-sort-asc="price-low" data-sort-desc="price-high">Price</th>
+            <th class="sortable" data-sort-asc="rating" data-sort-desc="rating">Rating</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <section id="emptyState" class="empty hidden">
+      <h2>No perfect match yet.</h2>
+      <p>Try a broader material, category, or style like "wood", "kitchen", "minimal", or "storage".</p>
+    </section>
+
+    <div id="loadMoreWrap" class="loadMoreWrap hidden">
+      <button type="button" id="loadMoreBtn" class="secondaryBtn">Load more products</button>
+    </div>
+
+    <nav id="pagination" class="pagination hidden" aria-label="Pagination"></nav>
+  </main>
+
+  <template id="productCardTemplate">
+    <article class="card">
+      <div class="imageWrap"></div>
+      <div class="cardBody">
+        <div class="badges"></div>
+        <h2></h2>
+        <p class="description"></p>
+        <div class="details"></div>
+        <div class="footer">
+          <strong class="price"></strong>
+          <span class="score"></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="skeletonCardTemplate">
+    <article class="card skeletonCard">
+      <div class="imageWrap skeleton"></div>
+      <div class="cardBody">
+        <div class="skeleton skeletonLine" style="width:40%;height:18px"></div>
+        <div class="skeleton skeletonLine" style="width:85%;height:16px;margin-top:14px"></div>
+        <div class="skeleton skeletonLine" style="width:60%;height:14px;margin-top:8px"></div>
+      </div>
+    </article>
+  </template>
+
+  <div id="modalOverlay" class="modalOverlay hidden">
+    <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" id="modalClose" class="modalClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="modalImage" id="modalImage"></div>
+      <div class="modalBody">
+        <div class="modalBadges" id="modalBadges"></div>
+        <h2 id="modalTitle"></h2>
+        <p class="modalBrand" id="modalBrand"></p>
+        <div class="modalRating" id="modalRating"></div>
+        <p class="modalDescription" id="modalDescription"></p>
+        <dl class="modalSpecs" id="modalSpecs"></dl>
+        <div class="modalTags" id="modalTags"></div>
+        <div class="modalFooter">
+          <span class="modalPrice" id="modalPrice"></span>
+          <button type="button" class="primaryBtn">Add to wishlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
